@@ -19,9 +19,19 @@ backend:
   rules: firestore.rules - public read; write only team email + field/size validation; no deletes
   verified_2026-10-27: 11/11 REST rule checks + 8/8 two-browser Playwright checks + live page connects
   admin_scripts: private/ (fbtok.js = access token from firebase CLI login; setup.js; sectest.js)
-  change_code: node private/setcode.js <token from private/fbtok.js> <new-code> private  (code set to Neil-chosen value 2026-10-27; see private/team-code.txt)
+  change_code: node private/setcode.js <token from private/fbtok.js> <new-code> private  (code set to Neil-chosen value 2026-10-27; changed 2026-12-03 to match the NMG Document Control team password, at Neil's request; MSMS Tracker deliberately left on its own password; see private/team-code.txt)
 gotchas:
   - firebase CLI hangs on exit in Git Bash (libuv assertion) -> use REST with token from private/fbtok.js
   - initializeAuth API needs billing; Auth must be started via console "Get started" (done)
   - Mark's pre-existing ticks were in his own browser localStorage; not migrated
+shared_rules_2026-12-02: firestore.rules now identical in 3 repos (+ NMG Document Control, NMG MSMS Tracker); MSMS block added apps/msms (private msms@ login); hygiene rules unchanged, public read re-verified
+shared_rules_2026-12-04: firestore.rules now identical in 4 repos (+ NMG PHMP Tracker, apps/phmp private phmp@ login); hygiene public read re-verified
 phase: 4-live-complete
+password_2026-12-07: 'ALL team passwords (Hygiene Planner, Document Control, MSMS Tracker, PHMP Tracker) set to ONE shared value at Neil''s instruction (private/team-code.txt in each); keep them identical - change all four together. Verified: all 4 Firebase logins accept it and reject a wrong one; live pages unlock'
+team_password_2026_12_18: >
+  (Neil) page locked with the shared NMG team password: plain source now private/app.html (gitignored - NOT in git, back it up);
+  node tools/build.js encrypts it to docs/index.html (tools/loader.html, sessionStorage hyg-pw); loader passes the password as
+  window.__HYK and the page signs in to team@ at once (no view-only mode; old team-code bar hidden). docs/NMG-Hygiene-Planner.html
+  (plain original) removed from Pages. firestore.rules: hygiene read now team login only (all 4 repos, deployed ruleset 0e7a96c0;
+  anon read 403, team/phmp/msms/doccontrol logins read 200). Verified inside Wix /nmghygieneplanner: unlocks, Live · editing.
+  Rotate: private/team-code.txt + setcode.js, then node tools/build.js and push docs/index.html.
